@@ -3,6 +3,7 @@ export {
   ETCC_CACHE_PREFIX,
   INTEGRATION_CACHE_TTL_MS as DIRECTORY_CACHE_TTL_MS,
   IRTS_CACHE_PREFIX,
+  OCARC_CACHE_PREFIX,
   REPEATERBOOK_CACHE_PREFIX,
   clearIntegrationCache as clearDirectoryCache,
   integrationCacheKey as directoryCacheKey,

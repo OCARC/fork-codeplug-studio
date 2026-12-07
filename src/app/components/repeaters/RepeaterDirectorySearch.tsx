@@ -113,6 +113,12 @@ const SOURCE_META: Record<
     attributionSuffix:
       ' — data courtesy of RepeaterBook.com. For amateur programming convenience — not a substitute for RepeaterBook search.',
   },
+  ocarc: {
+    label: 'OCARC',
+    url: 'https://www.ocarc.ca/frequencies',
+    attributionSuffix:
+      ' — data courtesy of the Okanagan Amateur Radio Club. For amateur programming convenience — not authoritative for emergency operations.',
+  },
 };
 
 const UK_MODE_FILTER_OPTIONS = modeFilterOptions().filter((o) => o.value !== 'other');

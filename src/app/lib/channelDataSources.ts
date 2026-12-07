@@ -3,6 +3,7 @@ import {
   IconAntenna,
   IconBroadcast,
   IconGlobe,
+  IconMountain,
   IconPlane,
   IconPlaylistAdd,
   IconRadio,
@@ -104,6 +105,21 @@ export const CHANNEL_DATA_SOURCES: readonly ChannelDataSource[] = [
       { label: 'Verify' },
     ],
     Icon: IconTower,
+  },
+  {
+    id: 'ocarc',
+    title: 'OCARC',
+    subtitle: 'BC Interior repeaters',
+    description:
+      'Browse the Okanagan Amateur Radio Club repeater catalogue for BC Interior repeaters. Import FM and digital listings by callsign.',
+    path: '/library/channels/add-from-ocarc',
+    badges: [
+      { emoji: '🇨🇦', label: 'BC Interior' },
+      { label: 'FM' },
+      { label: 'DMR' },
+      { label: 'Verify' },
+    ],
+    Icon: IconMountain,
   },
 ] as const;
 

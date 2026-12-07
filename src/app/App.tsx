@@ -8,6 +8,7 @@ import AddFromUkRepeaterPage from './routes/library/AddFromUkRepeaterPage.tsx';
 import AddFromOpenAipPage from './routes/library/AddFromOpenAipPage.tsx';
 import AddFromBrandmeisterPage from './routes/library/AddFromBrandmeisterPage.tsx';
 import AddFromIrtsPage from './routes/library/AddFromIrtsPage.tsx';
+import AddFromOcarcPage from './routes/library/AddFromOcarcPage.tsx';
 import AddFromRepeaterBookPage from './routes/library/AddFromRepeaterBookPage.tsx';
 import AddFromRadioidPage from './routes/library/AddFromRadioidPage.tsx';
 import AddChannelSetPage from './routes/library/AddChannelSetPage.tsx';
@@ -199,6 +200,10 @@ export const appRouter = createBrowserRouter([
           {
             path: '/library/channels/add-from-irts',
             element: <AddFromIrtsPage />,
+          },
+          {
+            path: '/library/channels/add-from-ocarc',
+            element: <AddFromOcarcPage />,
           },
           {
             path: '/library/channels/add-from-repeaterbook',
