@@ -8,7 +8,7 @@ import {
 } from '../http/rateLimit.ts';
 import { RepeaterDirectoryError } from './types.ts';
 
-export type DirectoryProvider = 'etcc' | 'brandmeister' | 'irts' | 'repeaterbook';
+export type DirectoryProvider = 'etcc' | 'brandmeister' | 'irts' | 'repeaterbook' | 'ocarc';
 
 export {
   clearRateLimitState,
@@ -23,6 +23,7 @@ const RATE_LIMIT_MESSAGES: Record<DirectoryProvider, string> = {
   etcc: 'ukrepeater.net rate limit — wait before searching again.',
   brandmeister: 'BrandMeister rate limit — wait before searching again.',
   irts: 'IRTS repeater listing rate limit — wait before searching again.',
+  ocarc: 'OCARC repeater listing rate limit — wait before searching again.',
 };
 
 export function rateLimitMessage(provider: DirectoryProvider): string {

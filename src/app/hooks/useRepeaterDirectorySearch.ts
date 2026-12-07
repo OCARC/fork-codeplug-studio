@@ -4,8 +4,10 @@ import {
   RepeaterDirectoryError,
   detectQueryKind,
   fetchIrtsRepeaters,
+  fetchOcarcRepeaters,
   searchBrandmeisterByCallsign,
   searchIrtsCatalogue,
+  searchOcarcCatalogue,
   searchRepeaterBook,
   searchUkRepeaters,
   type ListingGeometryFilter,
@@ -111,6 +113,27 @@ export function useRepeaterDirectorySearch(source: RepeaterSource) {
               trimmed
                 ? `No repeaters matched your search in the IRTS catalogue.${narrow}`
                 : `No repeaters in the IRTS catalogue.${narrow}`,
+            );
+          }
+          return;
+        }
+
+        if (source === 'ocarc') {
+          await fetchOcarcRepeaters();
+          const results = await searchOcarcCatalogue({
+            query: trimmed || undefined,
+            bands: bandFilter.length ? bandFilter : undefined,
+            modes: modeFilter.length ? (modeFilter as ChannelMode[]) : undefined,
+            operationalOnly,
+          });
+          setKind(null);
+          setFetchedListings(results);
+          if (results.length === 0) {
+            const narrow = narrowFilterHint(bandFilter, modeFilter, 'all');
+            setError(
+              trimmed
+                ? `No repeaters matched your search in the OCARC catalogue.${narrow}`
+                : `No repeaters in the OCARC catalogue.${narrow}`,
             );
           }
           return;

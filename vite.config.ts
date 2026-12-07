@@ -84,6 +84,17 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           rewrite: () => '/dnloads/repeaters_Anytone578.csv',
         },
+        // ocarc.ca sends no CORS headers itself, so this dev-server rewrite is what makes
+        // the source usable under `npm run dev` too, matching the other sources above. The
+        // response is also malformed as served (a valid JSON array followed by a leaked PHP/
+        // Symfony debug trace) — ocarcClient.ts's parseOcarcJson() handles that defensively
+        // rather than this proxy, so it works the same way in production behind Caddy, which
+        // can't transform response bodies.
+        '/api/ocarc/frequencies': {
+          target: 'https://www.ocarc.ca',
+          changeOrigin: true,
+          rewrite: () => '/frequencies.json',
+        },
         '/api/repeaterbook/export': {
           target: 'https://www.repeaterbook.com',
           changeOrigin: true,

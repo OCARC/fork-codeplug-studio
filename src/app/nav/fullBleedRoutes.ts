@@ -9,6 +9,7 @@ const MOBILE_FULL_BLEED_PATHS: readonly string[] = [
   '/library/channels/add-from-ukrepeater',
   '/library/channels/add-from-irts',
   '/library/channels/add-from-repeaterbook',
+  '/library/channels/add-from-ocarc',
 ];
 
 /**

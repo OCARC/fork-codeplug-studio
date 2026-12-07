@@ -32,6 +32,17 @@ export {
   type IrtsSearchFilters,
 } from './irtsClient.ts';
 export {
+  clearOcarcCatalogueCache,
+  fetchOcarcRepeaters,
+  filterOcarcListings,
+  mapOcarcRecords,
+  OCARC_FREQUENCIES_API_PATH,
+  parseOcarcJson,
+  searchOcarcByCallsign,
+  searchOcarcCatalogue,
+  type OcarcSearchFilters,
+} from './ocarcClient.ts';
+export {
   fetchDeviceTalkGroups,
   fetchResolvedDeviceTalkGroups,
   loadTalkGroupNameMap,
