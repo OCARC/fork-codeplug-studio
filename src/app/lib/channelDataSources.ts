@@ -9,6 +9,7 @@ import {
   IconRadio,
   IconShieldCheck,
   IconTower,
+  IconAlertTriangle,
 } from '@tabler/icons-react';
 import type { BadgeCardBadge } from '../lib/badgeCardTypes.ts';
 
@@ -42,6 +43,17 @@ export const PUBLIC_SERVICE_SOURCE: ChannelDataSource = {
   path: '/library/channels/add-public-services',
   badges: [{ label: 'RX only' }, { emoji: '🇬🇧', label: 'UK' }, { emoji: '🇮🇪', label: 'Ireland' }],
   Icon: IconBroadcast,
+};
+
+export const INTEROP_CHANNEL_SOURCE: ChannelDataSource = {
+  id: 'interop-channels',
+  title: 'Interop channels',
+  subtitle: 'Built-in datasets',
+  description:
+    'Bundled national public-safety interoperability channel plans (e.g. ISED TB-8). Receive-only — no live lookup, pick channels to add.',
+  path: '/library/channels/add-interop-channels',
+  badges: [{ emoji: '🇨🇦', label: 'Canada' }, { label: 'RX only' }, { label: 'P25' }],
+  Icon: IconAlertTriangle,
 };
 
 /** External directory and API sources (ukrepeater, OpenAIP, BrandMeister). */
@@ -138,5 +150,6 @@ export const CHANNEL_DATA_SOURCES: readonly ChannelDataSource[] = [
 export const CHANNEL_ADD_SOURCES: readonly ChannelDataSource[] = [
   CHANNEL_SET_SOURCE,
   PUBLIC_SERVICE_SOURCE,
+  INTEROP_CHANNEL_SOURCE,
   ...CHANNEL_DATA_SOURCES,
 ];

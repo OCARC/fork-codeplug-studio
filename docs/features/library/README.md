@@ -24,6 +24,7 @@ You can also add channels and zones from a connected radio with [Read into libra
 | [zone-behavioural-defaults](../../reference/zone-behavioural-defaults.md)       | Zone defaults                                     |
 | [channel-sets](../../reference/channel-sets.md)                                 | Static channel sets                               |
 | [public-service-channels/](public-service-channels/README.md)                   | Receive-only statutory-service memories           |
+| [interop-channels/](interop-channels/README.md)                                 | Receive-only bundled interoperability channel plans (ISED TB-8) |
 
 ## What the library covers
 
@@ -47,6 +48,7 @@ You can also add channels and zones from a connected radio with [Read into libra
 | Zone member editor                        | `MembershipPanel` + `AddMembersScreen`; scanning panel separate from member rows                                                                                               |
 | Channel sets                              | Optional zone on import                                                                                                                                                        |
 | Public service channels                   | Receive-only UK + Ireland datasets; `/library/channels/add-public-services`                                                                                                    |
+| Interoperability channels                 | Receive-only bundled ISED TB-8 dataset; `/library/channels/add-interop-channels`                                                                                               |
 | OpenAIP airband import                    | `/library/channels/add-from-openaip` — see [aviation](../aviation/README.md)                                                                                                   |
 | Digital contact metadata + radioid import | Enriched `DigitalContact` CRUD; directory browse/copy at `/library/contacts/directory` — see [contact-directories](../contact-directories/README.md)                           |
 | Delete all digital contacts               | Library → Contacts toolbar; checkbox-gated modal; cascade-clears channel/`RX` refs then IDB partition clear                                                                    |
@@ -184,6 +186,19 @@ Import bundled, receive-only memories for published unencrypted service allocati
 - Hub: [public-service-channels/](public-service-channels/README.md)
 - UI: `PublicServicePicker` — sidecar `src/app/components/publicServices/PublicServicePicker.md`
 - Core: `src/core/domain/publicServices/`, `src/core/services/publicServiceImport.ts`
+
+### Interop channels
+
+**Route:** `/library/channels/add-interop-channels` — **Add from…** modal → **Interop channels** card
+
+Import a bundled, receive-only national interoperability channel plan (ISED Canada's TB-8: VHF,
+220 MHz, 700 MHz P25, 800 MHz domestic + Canada–US border). Groups default to ticked; transmit
+cannot be enabled during import. Where TB-8 itself states no emission mode, the channel is added as
+plain FM with a visible caveat rather than a guessed digital mode.
+
+- Hub: [interop-channels/](interop-channels/README.md)
+- UI: `InteropChannelPicker` — `src/app/components/interopChannels/InteropChannelPicker.tsx`
+- Core: `src/core/domain/interopChannels/`, `src/core/services/interopChannelImport.ts`
 
 ### OpenAIP airband
 
