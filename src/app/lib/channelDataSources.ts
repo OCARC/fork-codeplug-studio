@@ -50,9 +50,9 @@ export const INTEROP_CHANNEL_SOURCE: ChannelDataSource = {
   title: 'Interop channels',
   subtitle: 'Built-in datasets',
   description:
-    'Bundled national public-safety interoperability channel plans (e.g. ISED TB-8). Receive-only — no live lookup, pick channels to add.',
+    'Bundled public-safety interoperability and BC light-licence channel plans (ISED TB-8; BC resource road, mobile-only, SAR, and MoFLNRO appendices). Receive-only — no live lookup, pick channels to add.',
   path: '/library/channels/add-interop-channels',
-  badges: [{ emoji: '🇨🇦', label: 'Canada' }, { label: 'RX only' }, { label: 'P25' }],
+  badges: [{ emoji: '🇨🇦', label: 'Canada' }, { label: 'BC' }, { label: 'RX only' }],
   Icon: IconAlertTriangle,
 };
 

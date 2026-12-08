@@ -51,8 +51,13 @@ export interface InteropChannelGroup {
   /** Shown whenever the group's mode is uncertain or mixed — see InteropChannelEntry.mode. */
   modeCaveat?: string;
   /** Operational restriction worth surfacing even though it isn't enforced in software —
-   * e.g. the border-proximity limit on TB-8's Canada–US channels. */
+   * e.g. the border-proximity limit on TB-8's Canada–US channels, or who may legitimately hold
+   * a licence for these frequencies (an open light-licence pool vs. one restricted agency). */
   usageNote?: string;
+  /** Overrides the plan's own `source` when a group is drawn from a different document than its
+   * siblings — e.g. each of Canada's BC "conditions of licence" appendices (RR, B1, I2, B9) is
+   * its own ISED page, unlike TB-8 where every group shares one bulletin. */
+  source?: InteropSource;
   entries: readonly InteropChannelEntry[];
 }
 
@@ -60,6 +65,7 @@ export interface InteropChannelPlan {
   planCode: string;
   planLabel: string;
   datasetVersion: string;
+  /** Default source for groups that don't set their own — see InteropChannelGroup.source. */
   source: InteropSource;
   groups: readonly InteropChannelGroup[];
 }

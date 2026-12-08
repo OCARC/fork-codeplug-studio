@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Select } from '@mantine/core';
 import { IconPlaylistAdd } from '@tabler/icons-react';
 import { classifyPublicServiceDedup } from '@core/domain/publicServices/index.ts';
 import { generateChannelsFromGroups } from '@core/domain/interopChannels/generate.ts';
 import { ca } from '@core/domain/interopChannels/data/ca.ts';
+import { caBcAppendices } from '@core/domain/interopChannels/data/caBcAppendices.ts';
 import type { InteropChannelGroup, InteropChannelPlan } from '@core/domain/interopChannels/types.ts';
 import type { ChannelMode } from '@core/models/libraryTypes.ts';
 import { buildInteropChannelImportPlan } from '@core/services/interopChannelImport.ts';
@@ -14,6 +16,7 @@ import {
   Button,
   Checkbox,
   DataTable,
+  FormField,
   Panel,
   Pill,
   StatusBanner,
@@ -31,7 +34,7 @@ import {
 } from '../../lib/interopChannelImport.ts';
 import classes from './InteropChannelPicker.module.css';
 
-const PLAN: InteropChannelPlan = ca;
+const PLANS: readonly InteropChannelPlan[] = [ca, caBcAppendices];
 
 const LEGAL_COPY =
   'Receive-only. Every channel added here has transmit forbidden and cannot be set otherwise during import — these are government-licensed interoperability channels, not amateur allocations. Where the source bulletin itself does not state an emission mode, the channel is added as plain FM with a note rather than a guessed digital mode; check the note for each channel before relying on it.';
@@ -88,6 +91,9 @@ export default function InteropChannelPicker() {
   const { activeProjectId } = useProjects();
   const { library } = useLibrary();
 
+  const [planCode, setPlanCode] = useState<string>(PLANS[0]!.planCode);
+  const plan = PLANS.find((p) => p.planCode === planCode) ?? PLANS[0]!;
+
   const [untickedGroupIds, setUntickedGroupIds] = useState<Set<string>>(new Set());
   const [untickedPreviewKeys, setUntickedPreviewKeys] = useState<Set<string>>(new Set());
   const [alsoCreateZones, setAlsoCreateZones] = useState(false);
@@ -95,22 +101,31 @@ export default function InteropChannelPicker() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  function onPlanChange(nextPlanCode: string | null) {
+    if (!nextPlanCode) return;
+    setPlanCode(nextPlanCode);
+    setUntickedGroupIds(new Set());
+    setUntickedPreviewKeys(new Set());
+    setError(null);
+    setSuccess(null);
+  }
+
   const selectedGroupIds = useMemo(
-    () => new Set(PLAN.groups.map((group) => group.groupId).filter((id) => !untickedGroupIds.has(id))),
-    [untickedGroupIds],
+    () => new Set(plan.groups.map((group) => group.groupId).filter((id) => !untickedGroupIds.has(id))),
+    [plan, untickedGroupIds],
   );
 
   const previewRows = useMemo((): PreviewRow[] => {
     if (!activeProjectId) return [];
     const groupIds = [...selectedGroupIds];
-    const generated = generateChannelsFromGroups(activeProjectId, PLAN, groupIds);
+    const generated = generateChannelsFromGroups(activeProjectId, plan, groupIds);
     const dedup = classifyPublicServiceDedup(library.channels, generated);
     const skipName = new Set(dedup.skippedByName.map((channel) => channel.name));
     const advisoryByName = new Map(
       dedup.advisories.map((advisory) => [advisory.channel.name, advisory.existingName] as const),
     );
     const entryByName = new Map(
-      PLAN.groups.flatMap((group) => group.entries.map((entry) => [entry.name, entry] as const)),
+      plan.groups.flatMap((group) => group.entries.map((entry) => [entry.name, entry] as const)),
     );
 
     return generated.map((channel) => {
@@ -127,7 +142,7 @@ export default function InteropChannelPicker() {
         advisoryExistingName: advisoryByName.get(channel.name),
       };
     });
-  }, [activeProjectId, selectedGroupIds, library.channels]);
+  }, [activeProjectId, plan, selectedGroupIds, library.channels]);
 
   const selectedKeys = useMemo(
     () =>
@@ -188,13 +203,13 @@ export default function InteropChannelPicker() {
     setError(null);
     setSuccess(null);
 
-    const plan = buildInteropChannelImportPlan(library, activeProjectId, PLAN, [...selectedGroupIds], {
+    const importPlan = buildInteropChannelImportPlan(library, activeProjectId, plan, [...selectedGroupIds], {
       alsoCreateZones,
     });
     const keep = new Set(selectedKeys);
-    const channelsToAdd = plan.channelsToAdd.filter((channel) => keep.has(channel.name));
+    const channelsToAdd = importPlan.channelsToAdd.filter((channel) => keep.has(channel.name));
     const keepIds = new Set(channelsToAdd.map((channel) => channel.id));
-    const zones = plan.zones
+    const zones = importPlan.zones
       .map((zone) => ({
         ...zone,
         members: zone.members.filter(
@@ -206,9 +221,9 @@ export default function InteropChannelPicker() {
     const outcome = await persistInteropChannelImport({
       persistence,
       plan: {
-        ...plan,
+        ...importPlan,
         channelsToAdd,
-        advisories: plan.advisories.filter((advisory) => keep.has(advisory.channel.name)),
+        advisories: importPlan.advisories.filter((advisory) => keep.has(advisory.channel.name)),
         zones,
       },
     });
@@ -231,7 +246,7 @@ export default function InteropChannelPicker() {
       crumb="Channels"
       crumbTo="/library/channels"
       title="Import interoperability channels"
-      subtitle={`${PLAN.planLabel} — national public-safety interoperability channels, bundled for selection.`}
+      subtitle={`${plan.planLabel} — national or regional public-safety interoperability channels, bundled for selection.`}
       footer={
         <Button variant="secondary" onClick={() => navigate('/library/channels')}>
           Cancel
@@ -243,24 +258,36 @@ export default function InteropChannelPicker() {
 
       <StatusBanner tone="info">{LEGAL_COPY}</StatusBanner>
 
+      <Panel title="Plan">
+        <FormField label="Plan" hint="Each plan is a bundled dataset — no live fetch.">
+          <Select
+            data={PLANS.map((p) => ({ value: p.planCode, label: p.planLabel }))}
+            value={planCode}
+            onChange={onPlanChange}
+            variant="unstyled"
+          />
+        </FormField>
+      </Panel>
+
       <Panel
         title="Source"
         actions={
-          <a href={PLAN.source.url} target="_blank" rel="noreferrer">
-            {PLAN.source.title}
+          <a href={plan.source.url} target="_blank" rel="noreferrer">
+            {plan.source.title}
           </a>
         }
       >
         <p className={classes.sourceNote}>
-          Dataset version {PLAN.datasetVersion}. Transcribed and cross-checked against the
-          published bulletin; verify locally before relying on any channel for an actual
-          interoperability event.
+          Dataset version {plan.datasetVersion}. Transcribed and cross-checked against the
+          published source; verify locally before relying on any channel for an actual
+          interoperability event. Groups below link their own specific source page when it
+          differs from this one.
         </p>
       </Panel>
 
       <Panel title="Groups">
         <div className={classes.groupList}>
-          {PLAN.groups.map((group) => (
+          {plan.groups.map((group) => (
             <label key={group.groupId} className={classes.groupRow}>
               <Checkbox
                 checked={selectedGroupIds.has(group.groupId)}
@@ -275,6 +302,11 @@ export default function InteropChannelPicker() {
                   <span>
                     {group.entries.length} channel{group.entries.length === 1 ? '' : 's'}
                   </span>
+                  {group.source ? (
+                    <a href={group.source.url} target="_blank" rel="noreferrer">
+                      {group.source.title}
+                    </a>
+                  ) : null}
                 </span>
                 {group.modeCaveat ? <span className={classes.caveat}>{group.modeCaveat}</span> : null}
                 {group.usageNote ? <span className={classes.caveat}>{group.usageNote}</span> : null}
