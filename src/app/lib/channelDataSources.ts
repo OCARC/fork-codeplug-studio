@@ -7,6 +7,7 @@ import {
   IconPlane,
   IconPlaylistAdd,
   IconRadio,
+  IconShieldCheck,
   IconTower,
 } from '@tabler/icons-react';
 import type { BadgeCardBadge } from '../lib/badgeCardTypes.ts';
@@ -120,6 +121,16 @@ export const CHANNEL_DATA_SOURCES: readonly ChannelDataSource[] = [
       { label: 'Verify' },
     ],
     Icon: IconMountain,
+  },
+  {
+    id: 'tafl',
+    title: 'TAFL',
+    subtitle: 'Canada public safety',
+    description:
+      'Search ISED land-mobile licensing data for public-safety frequencies near a location. Imports as receive-only channels.',
+    path: '/library/channels/add-from-tafl',
+    badges: [{ emoji: '🇨🇦', label: 'Canada' }, { label: 'Public safety' }, { label: 'RX only' }],
+    Icon: IconShieldCheck,
   },
 ] as const;
 
